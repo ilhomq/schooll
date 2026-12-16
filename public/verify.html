@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Проверка подлинности документа</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎓%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ease:cubic-bezier(.16,1,.3,1)}*{box-sizing:border-box}body{margin:0;background:#F5F5F7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;background:#fff;border-bottom:1px solid #e5e5ea;position:sticky;top:0}.seal{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#007AFF,#34C759);display:grid;place-items:center;color:#fff;font-size:19px}
+header b{display:block;font-size:15px}header small{color:#6e6e73;font-size:12px}header div.l{display:flex;background:rgba(0,0,0,.05);border-radius:12px;padding:3px;margin-left:auto}header button{border:0;background:none;padding:6px 12px;border-radius:9px;font:600 13px inherit;color:#6e6e73;cursor:pointer}header button.on{background:#fff;color:#1d1d1f;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+main{max-width:620px;margin:0 auto;padding:34px 20px 70px;text-align:center}
+.ck{width:76px;height:76px;border-radius:50%;color:#fff;font-size:40px;display:grid;place-items:center;margin:2px auto 14px;animation:pop .8s var(--ease)}@keyframes pop{from{transform:scale(.2);opacity:0}}
+h1{font-size:27px;letter-spacing:-.02em;margin:4px 0 6px;line-height:1.2}.sub{color:#6e6e73;font-size:16px;margin:0 0 22px;line-height:1.45}
+.card{text-align:left;background:#fff;border-radius:20px;padding:6px 20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}.r{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #eee;font-size:14.5px}.r:first-child{border:0}.r span{color:#6e6e73}.r b{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}td{padding:8px 4px;border-top:1px solid #eee}td:last-child{text-align:right;font-weight:700}
+.note{color:#8e8e93;font-size:12px;margin-top:22px;line-height:1.5}.sp{width:34px;height:34px;border:3px solid #d2d2d7;border-top-color:#007AFF;border-radius:50%;margin:40px auto;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header><div class="seal">☪︎</div><div><b id="t1"></b><small id="t2"></small></div><div class="l" id="lg"><button data-l="0">RU</button><button data-l="1">TJ</button><button data-l="2">EN</button></div></header>
+<main id="m"><div class="sp"></div></main>
+<script>
+const P=new URLSearchParams(location.search),id=(P.get("id")||"").trim();let L=Math.max(0,["ru","tj","en"].indexOf(P.get("lang"))),R=null;
+const T=s=>s.split("|")[L],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TY={certificate:"Аттестат|Шаҳодатнома|Certificate",transcript:"Табель успеваемости|Ҷадвали баҳоҳо|Transcript",enrollment:"Справка с места учёбы|Маълумотнома аз ҷойи таҳсил|Enrollment letter",reference:"Характеристика|Тавсифнома|Reference",medical:"Медицинская карта|Корти тиббӣ|Medical record",award:"Награда|Мукофот|Award",diploma:"Диплом|Диплом|Diploma"};
+async function go(){if(!id){R={status:"not_found"};return view()}try{const r=await fetch("/api/verify/"+encodeURIComponent(id),{cache:"no-store"});R=await r.json();if(r.status==429)R={status:"busy"}}catch{R={status:"network"}}view()}
+function view(){document.documentElement.lang=["ru","tg","en"][L];document.querySelectorAll("#lg button").forEach(b=>b.classList.toggle("on",+b.dataset.l==L));
+ $("t1").textContent=T("Портал проверки подлинности документов|Портали санҷиши асливияти ҳуҷҷатҳо|Document authenticity portal");$("t2").textContent=T("Министерство образования и науки РТ|Вазорати маориф ва илми ҶТ|Ministry of Education and Science of RT")+" · "+location.host;
+ if(!R)return;const d=R.document,s=R.status,n=d?d.number:id.slice(0,36),ok=R.valid;
+ const M={valid:["#34C759","✓",`Документ №${n} подлинный.|Ҳуҷҷати №${n} аслӣ аст.|Document No. ${n} is authentic.`,"Выдан Министерством образования и науки РТ.|Аз ҷониби Вазорати маориф ва илми ҶТ дода шудааст.|Issued by the Ministry of Education and Science of the Republic of Tajikistan."],
+ pending:["#FF9F0A","⏳",`Документ №${n} ожидает верификации.|Ҳуҷҷати №${n} интизори тасдиқ аст.|Document No. ${n} is awaiting verification.`,"Он ещё не подтверждён Министерством.|Он ҳанӯз аз ҷониби Вазорат тасдиқ нашудааст.|It has not yet been confirmed by the Ministry."],
+ rejected:["#FF3B30","✕",`Документ №${n} отклонён.|Ҳуҷҷати №${n} рад шуд.|Document No. ${n} was rejected.`,"Не принимайте этот документ.|Ин ҳуҷҷатро қабул накунед.|Do not accept this document."],
+ revoked:["#FF3B30","✕",`Документ №${n} отозван.|Ҳуҷҷати №${n} бекор карда шуд.|Document No. ${n} has been revoked.`,"Не принимайте этот документ.|Ин ҳуҷҷатро қабул накунед.|Do not accept this document."],
+ tampered:["#FF3B30","!",`Данные документа не совпадают с реестром.|Маълумоти ҳуҷҷат бо феҳрист мувофиқ нест.|The document data does not match the registry.`,"Возможна подделка — сообщите в Министерство.|Қалбакӣ имкон дорад — ба Вазорат хабар диҳед.|Possible forgery — please report it to the Ministry."],
+ not_found:["#FF3B30","✕","Документ не найден в реестре.|Ҳуҷҷат дар феҳрист ёфт нашуд.|The document was not found in the registry.","Возможна подделка — не принимайте документ.|Қалбакӣ имкон дорад — ҳуҷҷатро қабул накунед.|Possible forgery — do not accept the document."],
+ network:["#8e8e93","…","Нет связи с сервером.|Бо сервер пайвастшавӣ нест.|Cannot reach the server.","Попробуйте ещё раз позже.|Баъдтар такрор кунед.|Please try again later."],busy:["#8e8e93","…","Слишком много запросов.|Дархостҳо зиёд аст.|Too many requests.","Подождите минуту.|Як дақиқа интизор шавед.|Please wait a minute."]};
+ const m=M[ok?"valid":s]||M.not_found,sub=d&&d.data&&d.data.subjects?`<table>${d.data.subjects.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.grade??"")}</td></tr>`).join("")}</table>`:"";
+ const row=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;
+ $("m").innerHTML=`<div class="ck" style="background:${m[0]}">${m[1]}</div><h1>${esc(T(m[2]))}</h1><p class="sub">${esc(T(m[3]))}</p>${d?`<div class="card">${row(T("Тип документа|Навъи ҳуҷҷат|Document type"),esc(T(TY[d.type]||d.type)))}${row(T("Номер|Рақам|Number"),esc(d.number))}${row(T("Владелец|Соҳиб|Holder"),esc(d.holder))}${row(T("Учебное заведение|Муассисаи таълимӣ|Institution"),esc(d.school||"—"))}${row(T("Дата выдачи|Санаи додан|Issued"),esc(d.issued_at||"—"))}${row(T("Проверено|Санҷида шуд|Checked"),new Date().toLocaleString(["ru-RU","tg-TJ","en-GB"][L]))}${sub}</div>`:""}<p class="note">${T("Результат формируется сервером по защищённому реестру.|Натиҷаро сервер аз рӯи феҳристи ҳифзшуда месозад.|The result is issued by the server from the protected registry.")}</p>`}
+function $(i){return document.getElementById(i)}
+document.getElementById("lg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){L=+b.dataset.l;view()}});
+view();go();
+</script>
+</body>
+</html>
